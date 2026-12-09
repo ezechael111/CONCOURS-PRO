@@ -1,0 +1,395 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1f4d"><title>ConcoursPro</title>
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,sans-serif;background:#f1f3f8;color:#14213d}
+#app{max-width:520px;margin:auto;min-height:100vh;padding-bottom:84px}
+header{position:sticky;top:0;z-index:5;background:#0b1f4d;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
+header span{font-size:12px;background:#ffb703;color:#14213d;padding:4px 10px;border-radius:20px;font-weight:700}
+main{padding:14px}h2{margin:6px 0 10px}.mut,small{color:#667}
+nav{position:fixed;bottom:0;left:0;right:0;max-width:520px;margin:auto;display:flex;background:#fff;border-top:1px solid #dde;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;background:none;padding:8px 2px;font-size:11px;color:#667;display:flex;flex-direction:column;align-items:center}
+nav button i{font-style:normal;font-size:20px}nav .on{color:#0b1f4d;font-weight:800}
+.card{background:#fff;border-radius:14px;padding:14px;margin:10px 0;box-shadow:0 1px 3px #0001;display:block;color:inherit;text-decoration:none}
+.hero{background:#0b1f4d;color:#fff;display:flex;flex-direction:column;gap:4px}.hero small{color:#bcd}.hero b{font-size:20px}
+.fi,.plan{display:flex;justify-content:space-between;align-items:center;gap:10px}.fi span{color:#0b1f4d;font-weight:700;font-size:13px}
+.plan>div:last-child{text-align:right;display:flex;flex-direction:column;gap:6px;align-items:flex-end}.plan small{display:block}
+.b{display:block;width:100%;border:0;border-radius:12px;padding:14px;font-size:16px;font-weight:700;margin:8px 0;text-align:center;text-decoration:none;color:#fff;background:#0b1f4d}
+.b.pri{background:#0b1f4d}.b.sm{width:auto;padding:8px 16px;font-size:14px}.b.ghost{background:#e4e8f2;color:#0b1f4d}
+.b:disabled{opacity:.4}.b.opt{background:#fff;color:#14213d;text-align:left;border:2px solid #cfd6e6}
+.b.good{background:#2e7d32;color:#fff;border-color:#2e7d32}.b.bad{background:#c62828;color:#fff;border-color:#c62828}
+.b.redo{background:#ef6c00}.b.chg{background:#6a1b9a}.b.wa{background:#1fa855}.b.tg{background:#229ed9}.b.fb{background:#1877f2}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sub{color:#fff;border-radius:14px;padding:12px;min-height:110px;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;position:relative;border:3px solid transparent}
+.sub small{color:#ffffffcc}.sub.on{border-color:#ffd54f}
+.ck{position:absolute;top:10px;right:10px;width:26px;height:26px;border:2px solid #fff;border-radius:7px;display:grid;place-items:center;font-weight:900}
+.sub.on .ck{background:#ffd54f;color:#14213d;border-color:#ffd54f}
+.grid{margin-bottom:96px}.bar{position:fixed;left:0;right:0;bottom:calc(66px + env(safe-area-inset-bottom));max-width:520px;margin:auto;display:flex;gap:8px;padding:8px 14px;background:#f1f3f8ee;z-index:4}.bar .b{margin:0}.go{margin-top:6px;border:0;border-radius:8px;padding:7px;font-weight:700;background:#ffffff33;color:#fff;font-size:13px}
+.qh{display:flex;justify-content:space-between;align-items:center}.qh span{color:#fff;padding:4px 10px;border-radius:20px;font-size:12px}
+.prog{height:6px;background:#dde;border-radius:6px;margin:10px 0}.prog i{display:block;height:100%;background:#ffb703;border-radius:6px}
+.qt{line-height:1.4}.exp{background:#fff8e1;border-radius:10px;padding:10px;font-size:14px}
+.end{text-align:center}.score{font-size:48px;font-weight:900;color:#0b1f4d}
+.auth{padding:24px 18px;text-align:center}.auth h1{margin:6px 0}
+input,select{width:100%;padding:13px;font-size:16px;border:2px solid #cfd6e6;border-radius:12px;margin:6px 0;background:#fff}
+.tel{display:flex;gap:6px;align-items:center}.tel span{background:#e4e8f2;padding:13px 10px;border-radius:12px;font-weight:700}
+#m{display:none;position:fixed;inset:0;background:#000a;z-index:20;align-items:flex-end;justify-content:center}
+#m.show{display:flex}.box{background:#fff;width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:18px;max-height:90vh;overflow:auto}
+label{font-size:13px;color:#667}
+</style></head><body><div id="app"></div><div id="m" onclick="if(event.target.id=='m')closeM()"></div>
+<script>// ===== CONFIGURATION : modifiez ici =====
+const CONFIG={
+ appName:"ConcoursPro",
+ receveur:"+22667200308",      // numéro Orange Money qui reçoit l'argent
+ whatsapp:"22654281672",       // WhatsApp pour demander le code de déblocage
+ essaiJours:2, gratuitQCM:25,  // essai gratuit : 25 QCM/matière pendant 2 jours
+ plans:[
+  {id:"m",nom:"Pass Mensuel",jours:30,prix:2000},
+  {id:"t",nom:"Pass Trimestriel",jours:90,prix:5000},
+  {id:"a",nom:"Pass Annuel",jours:365,prix:15000}],
+ // Codes de déblocage : 3 lettres + 1 chiffre, utilisables UNE seule fois
+ codes:["ABC1","KOM2","BFA3","DRT4","ZEN5"],
+ pays:[["Burkina Faso","+226"],["Côte d'Ivoire","+225"],["Mali","+223"],["Sénégal","+221"],["Niger","+227"],["Togo","+228"],["Bénin","+229"],["Guinée","+224"],["Cameroun","+237"]]
+};
+
+const SUBJECTS=[
+ {id:"cg",n:"Culture générale",c:"#0d47a1"},{id:"ac",n:"Actualité",c:"#1b5e20"},
+ {id:"df",n:"Défense et sécurité",c:"#b71c1c"},{id:"ec",n:"Économie et finances",c:"#4a148c"},
+ {id:"dn",n:"Douane",c:"#e65100"},{id:"dr",n:"Droit",c:"#006064"},
+ {id:"ma",n:"Mathématiques",c:"#880e4f"},{id:"fr",n:"Français",c:"#33691e"},{id:"lg",n:"Logique et psychotechnique",c:"#3e2723"}];
+// Format : [question,[4 choix],index bonne réponse,explication]
+const QB={
+cg:[["Quel traité de 1957 a créé la Communauté économique européenne ?",["Maastricht","Rome","Lisbonne","Paris"],1,"Le traité de Rome (1957)."],
+["Le siège de l'Union africaine est situé à :",["Abuja","Addis-Abeba","Abidjan","Nairobi"],1,"Addis-Abeba (Éthiopie)."],
+["Le Burkina Faso a adopté son nom actuel en :",["1960","1974","1984","1991"],2,"4 août 1984, sous Thomas Sankara."]],
+ac:[["L'Alliance des États du Sahel (AES) regroupe :",["Burkina, Mali, Niger","Mali, Niger, Tchad","Burkina, Niger, Togo","Mali, Mauritanie, Sénégal"],0,"Burkina Faso, Mali et Niger."],
+["Le franc CFA de l'UEMOA est émis par :",["BEAC","BCEAO","BAD","Banque mondiale"],1,"La BCEAO (Dakar)."],
+["Le secrétariat de la ZLECAf est établi à :",["Accra","Addis-Abeba","Nairobi","Kigali"],0,"Accra (Ghana)."]],
+df:[["Le droit de légitime défense est consacré par quel article de la Charte de l'ONU ?",["2","27","51","103"],2,"Article 51."],
+["Les Conventions de 1949 relèvent :",["Du droit international humanitaire","Du droit de la mer","Du droit diplomatique","Du droit pénal international"],0,"Conventions de Genève."],
+["Quel grade est le plus élevé ?",["Commandant","Lieutenant-colonel","Capitaine","Colonel"],3,"Colonel > Lt-colonel > Commandant > Capitaine."]],
+ec:[["Le PIB mesure :",["Les exportations nettes","La valeur ajoutée produite sur un territoire","Le revenu national brut","La dette publique"],1,"Somme des valeurs ajoutées."],
+["Une hausse du taux directeur tend à :",["Freiner le crédit","Stimuler l'inflation","Dévaluer la monnaie","Augmenter la masse monétaire"],0,"Le crédit devient plus cher."],
+["Le multiplicateur keynésien est égal à :",["1/(1−s)","1/s, s étant la propension à épargner","c×s","1+c"],1,"k = 1/(1−c) = 1/s."]],
+dn:[["Le Système harmonisé identifie les marchandises avec combien de chiffres (niveau international) ?",["4","6","8","10"],1,"6 chiffres."],
+["La méthode principale d'évaluation en douane (OMC) repose sur :",["La valeur transactionnelle","Le poids","Le pays d'origine","La valeur de revente"],0,"Accord sur l'évaluation en douane, art. 1."],
+["Importer temporairement pour transformer puis réexporter relève de :",["Transit","Admission temporaire pour perfectionnement actif","Entrepôt","Mise à la consommation"],1,"Perfectionnement actif."]],
+dr:[["« Nullum crimen sine lege » signifie :",["Pas de crime sans loi","Nul n'est censé ignorer la loi","La loi est dure mais c'est la loi","Pas de peine sans juge"],0,"Principe de légalité."],
+["La prescription extinctive :",["Crée un droit par le temps","Éteint le droit d'agir par l'écoulement du temps","Suspend un contrat","Annule un jugement"],1,"Elle éteint l'action."],
+["Au sommet de la hiérarchie des normes internes se trouve :",["La loi","Le règlement","La Constitution","Le décret"],2,"Kelsen."]],
+ma:[["Somme des 20 premiers entiers naturels non nuls :",["190","200","210","420"],2,"20×21/2 = 210."],
+["100 000 F placés 2 ans à 10 % (intérêts composés) donnent :",["120 000","121 000","110 000","122 000"],1,"100000×1,1²."],
+["log₁₀(1000)+ln(e²) =",["3","5","6","8"],1,"3+2."]],
+fr:[["Les efforts qu'il a ___ ont payé.",["fourni","fournis","fournies","fournit"],1,"COD « efforts » placé avant : accord."],
+["« Cette obscure clarté » est :",["Une litote","Un oxymore","Une hyperbole","Une métonymie"],1,"Deux termes contraires."],
+["Il faut que tu ___ demain.",["viens","viennes","viendras","viendrais"],1,"Subjonctif après « il faut que »."]],
+lg:[["Suite : 2, 6, 12, 20, 30, ?",["40","42","44","36"],1,"n(n+1) : 6×7=42."],
+["Tous les A sont B ; certains B sont C. Conclusion certaine :",["Certains A sont C","Tous les A sont C","Aucune conclusion certaine entre A et C","Aucun A n'est C"],2,"Syllogisme invalide."],
+["Un train à 120 km/h parcourt 90 km en :",["30 min","45 min","50 min","60 min"],1,"90/120 = 0,75 h."]]};
+// Banques supplémentaires : chaque fichier js/qb/<id>.js fait QB.<id>.push([...])
+const CIBLES={
+"Concours directs":{
+ "Défense et sécurité":["Gendarmerie – officier","Armée – officier","Police – inspecteur","Sapeur-pompier","Eaux et forêts"],
+ "Santé":["Médecin","Infirmier d'État","Sage-femme","Pharmacien"],
+ "Économie et finances":["Inspecteur des impôts","Contrôleur du Trésor","Administrateur des finances"],
+ "Douane":["Inspecteur des douanes","Contrôleur des douanes","Agent de constatation"],
+ "Justice et droit":["Greffier","Magistrat","Garde de sécurité pénitentiaire"],
+ "Autres":["Enseignant","Administration générale","Ingénieur"]},
+"Concours professionnels":{
+ "Défense et sécurité":["Officier – avancement","Sous-officier – avancement"],
+ "Santé":["Infirmier – spécialisation","Médecin – spécialisation"],
+ "Économie et finances":["Inspecteur principal","Attaché des finances"],
+ "Douane":["Contrôleur → Inspecteur","Agent → Contrôleur"],
+ "Autres":["Fonctionnaire – promotion","Enseignant – promotion"]}};
+const FICHES=[
+["Planifier ses révisions","Fixez un calendrier de 8 à 12 semaines : 2 matières par jour, 1 jour de révision globale par semaine. Alternez matières dures et faciles."],
+["Gérer le temps le jour J","Visez 45 secondes par QCM. Si vous bloquez, passez et revenez. Gardez 10 % du temps pour la relecture."],
+["Éliminer les mauvaises réponses","Rayez d'abord les choix absurdes ou absolus (« toujours », « jamais »). Entre deux choix restants, relisez la question."],
+["Réussir la culture générale","Lisez chaque jour un article sur l'histoire, la géographie et les institutions de votre pays et de l'Afrique."],
+["Suivre l'actualité","Retenez dates, lieux, personnes et organisations. Faites une fiche mensuelle des 10 faits majeurs."],
+["Droit : les réflexes","Maîtrisez la hiérarchie des normes, les principes généraux et les adages latins courants."],
+["Économie et finances","Apprenez les agrégats (PIB, inflation, balance commerciale), le rôle des banques centrales et les sigles UEMOA/BCEAO/BAD."],
+["Douane : l'essentiel","Retenez régimes douaniers, origine, valeur, espèce tarifaire (SH) et les accords OMC."],
+["Défense et sécurité","Connaissez l'organisation des forces, le DIH, les alliances régionales et les enjeux sécuritaires du Sahel."],
+["Maths et logique","Entraînez-vous aux pourcentages, proportions, suites et vitesses. Posez les calculs, ne devinez pas."],
+["Le sommeil et la forme","Dormez 7 h, mangez léger la veille, arrivez 1 h avant. Une tête reposée vaut 10 fiches."],
+["Les erreurs à éviter","Ne changez pas une réponse sans raison, ne laissez pas de blanc si pas de pénalité, ne négligez pas les documents à fournir."]];
+const ANNONCES=[ // à remplacer par les vrais concours ouverts
+["Exemple : Concours direct Douane","Ouvert – consultez le portail officiel de votre pays."],
+["Exemple : Concours Santé (infirmiers)","Dépôt des dossiers en cours."],
+["Exemple : Concours Gendarmerie","Annonce à venir."]];
+
+// Générateur de QCM déterministe : les 25 premiers de chaque matière sont toujours les mêmes (essai gratuit).
+let r=Math.random;
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const sh=a=>a.map(x=>[r(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+const ri=(a,b)=>a+Math.floor(r()*(b-a+1)),pk=a=>a[Math.floor(r()*a.length)];
+const nf=n=>(Math.round(n*100)/100).toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g,' ');
+const mk=(q,g,b,e)=>{g=String(g);b=[...new Set(b.map(String))].filter(x=>x!==g);if(b.length<3)return null;const o=sh([g,...sh(b).slice(0,3)]);return[q,o,o.indexOf(g),e||'']};
+const nb=v=>{const I=Number.isInteger(v),d=Math.max(I?1:.1,Math.abs(v)*.1);return[v+d,v-d,v+2*d,v-2*d,v*2,v/2,v+3*d,v*1.5,v+1,v-1,v+10,v*.9].map(x=>I?Math.round(x):Math.round(x*100)/100).filter(x=>x!==v&&(v<0||x>=0)&&(Math.abs(v)<50||Math.abs(x-v)>=Math.abs(v)*.05))};
+const nq=(q,v,e)=>mk(q,nf(v),nb(v).map(nf),e);
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+function PQ(s,f,rv,o){const t=s.split(';').map(x=>x.split('|')),c={};t.forEach(x=>c[x[1]]=(c[x[1]]||0)+1);
+ t.forEach(x=>{const e=x[0]+' : '+x[1];let q=mk(f(x[0]),x[1],t.map(y=>y[1]),e);q&&o.push(q);
+  if(rv&&c[x[1]]==1){q=mk(rv(x[1]),x[0],t.map(y=>y[0]),e);q&&o.push(q)}})}
+function YR(s,f,o){s.split(';').forEach(x=>{const[a,y]=x.split('|'),n=+y,q=mk(f(a),n,[n+1,n-1,n+2,n-2,n+3,n-3,n+5,n-5],a+' : '+n);q&&o.push(q)})}
+function fill(id,tp,fx,N=1700){r=rng([...id].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7));const o=[],seen=new Set(QB[id].map(q=>q[0])),add=q=>{if(q&&!seen.has(q[0])){seen.add(q[0]);o.push(q)}};
+ (fx?fx():[]).forEach(add);for(let n=0;tp&&o.length<N&&n<N*40;n++)add(pk(tp)());QB[id].push(...sh(o).slice(0,N))}
+
+// ---------- CULTURE GÉNÉRALE ----------
+const CAP="France|Paris;Allemagne|Berlin;Italie|Rome;Espagne|Madrid;Portugal|Lisbonne;Belgique|Bruxelles;Suisse|Berne;Canada|Ottawa;Brésil|Brasilia;Argentine|Buenos Aires;Australie|Canberra;Japon|Tokyo;Chine|Pékin;Inde|New Delhi;Russie|Moscou;Turquie|Ankara;Égypte|Le Caire;Maroc|Rabat;Algérie|Alger;Tunisie|Tunis;Sénégal|Dakar;Mali|Bamako;Niger|Niamey;Burkina Faso|Ouagadougou;Côte d'Ivoire|Yamoussoukro;Ghana|Accra;Togo|Lomé;Bénin|Porto-Novo;Nigeria|Abuja;Cameroun|Yaoundé;Gabon|Libreville;Congo|Brazzaville;RD Congo|Kinshasa;Tchad|N'Djamena;Guinée|Conakry;Mauritanie|Nouakchott;Kenya|Nairobi;Éthiopie|Addis-Abeba;Tanzanie|Dodoma;Angola|Luanda;Madagascar|Antananarivo;Rwanda|Kigali;Libye|Tripoli;Soudan|Khartoum;Ouganda|Kampala;Zambie|Lusaka;Sierra Leone|Freetown;Liberia|Monrovia;Gambie|Banjul;Cap-Vert|Praia;Mexique|Mexico;Pérou|Lima;Chili|Santiago;Colombie|Bogota;Cuba|La Havane;Pologne|Varsovie;Grèce|Athènes;Norvège|Oslo";
+const MON="Japon|Yen;Royaume-Uni|Livre sterling;Suisse|Franc suisse;Nigeria|Naira;Ghana|Cedi;Kenya|Shilling kényan;Afrique du Sud|Rand;Maroc|Dirham;Algérie|Dinar algérien;Égypte|Livre égyptienne;Inde|Roupie;Chine|Yuan;Russie|Rouble;Brésil|Réal;Mexique|Peso mexicain;Turquie|Livre turque;Éthiopie|Birr;Guinée|Franc guinéen;Mauritanie|Ouguiya;Gambie|Dalasi;Zambie|Kwacha;Angola|Kwanza;Pologne|Zloty;Suède|Couronne suédoise";
+const CHI="Fe|Fer;Au|Or;Ag|Argent;Na|Sodium;K|Potassium;Pb|Plomb;Cu|Cuivre;Hg|Mercure;Sn|Étain;Zn|Zinc;He|Hélium;Ne|Néon;N|Azote;O|Oxygène;H|Hydrogène;C|Carbone;Ca|Calcium;Cl|Chlore;S|Soufre;P|Phosphore;Mg|Magnésium;Al|Aluminium;Li|Lithium;Si|Silicium;I|Iode;Ni|Nickel";
+const AUT="Les Misérables|Victor Hugo;Germinal|Émile Zola;Le Petit Prince|Antoine de Saint-Exupéry;L'Étranger|Albert Camus;Les Fleurs du mal|Charles Baudelaire;Le Rouge et le Noir|Stendhal;Madame Bovary|Gustave Flaubert;Candide|Voltaire;Le Cid|Pierre Corneille;Phèdre|Jean Racine;Tartuffe|Molière;Les Soleils des indépendances|Ahmadou Kourouma;Une si longue lettre|Mariama Bâ;L'Enfant noir|Camara Laye;Le monde s'effondre|Chinua Achebe;Le Devoir de violence|Yambo Ouologuem;Crépuscule des temps anciens|Nazi Boni;L'Aventure ambiguë|Cheikh Hamidou Kane;Le Père Goriot|Honoré de Balzac;Le Comte de Monte-Cristo|Alexandre Dumas;Les Fables|Jean de La Fontaine;Cahier d'un retour au pays natal|Aimé Césaire;Hamlet|William Shakespeare;Don Quichotte|Cervantès";
+const IND="Ghana|1957;Guinée|1958;Sénégal|1960;Mali|1960;Côte d'Ivoire|1960;Niger|1960;Togo|1960;Bénin|1960;Burkina Faso|1960;Cameroun|1960;Tchad|1960;Nigeria|1960;Madagascar|1960;Gabon|1960;Congo|1960;Mauritanie|1960;Algérie|1962;Ouganda|1962;Kenya|1963;Zambie|1964;Gambie|1965;Angola|1975;Mozambique|1975;Cap-Vert|1975;Zimbabwe|1980;Namibie|1990;Soudan|1956;Maroc|1956;Tunisie|1956";
+// ---------- ACTUALITÉ / INSTITUTIONS ----------
+const ORG="UEMOA|Union économique et monétaire ouest-africaine;CEDEAO|Communauté économique des États de l'Afrique de l'Ouest;BCEAO|Banque centrale des États de l'Afrique de l'Ouest;BOAD|Banque ouest-africaine de développement;UA|Union africaine;ONU|Organisation des Nations unies;OMS|Organisation mondiale de la santé;OMC|Organisation mondiale du commerce;FMI|Fonds monétaire international;UNESCO|Organisation des Nations unies pour l'éducation, la science et la culture;FAO|Organisation des Nations unies pour l'alimentation et l'agriculture;OIT|Organisation internationale du travail;OTAN|Organisation du traité de l'Atlantique Nord;CEMAC|Communauté économique et monétaire de l'Afrique centrale;BAD|Banque africaine de développement;AES|Alliance des États du Sahel;OHADA|Organisation pour l'harmonisation en Afrique du droit des affaires;UNICEF|Fonds des Nations unies pour l'enfance;HCR|Haut-Commissariat des Nations unies pour les réfugiés;PAM|Programme alimentaire mondial;PNUD|Programme des Nations unies pour le développement;CPI|Cour pénale internationale;CIJ|Cour internationale de justice;OIF|Organisation internationale de la francophonie;OUA|Organisation de l'unité africaine;CILSS|Comité permanent inter-États de lutte contre la sécheresse dans le Sahel;OPEP|Organisation des pays exportateurs de pétrole;ZLECAf|Zone de libre-échange continentale africaine";
+const SIE="UEMOA|Ouagadougou;CEDEAO|Abuja;BCEAO|Dakar;BOAD|Lomé;UA|Addis-Abeba;ONU|New York;OMS|Genève;OMC|Genève;FMI|Washington;UNESCO|Paris;FAO|Rome;OIT|Genève;OTAN|Bruxelles;CEMAC|Bangui;BAD|Abidjan;OHADA|Yaoundé;UNICEF|New York;HCR|Genève;PAM|Rome;PNUD|New York;CPI|La Haye;CIJ|La Haye;OIF|Paris;CILSS|Ouagadougou;OPEP|Vienne;ZLECAf|Accra";
+const FON="UA|2002;OUA|1963;ONU|1945;CEDEAO|1975;UEMOA|1994;OMC|1995;OTAN|1949;FMI|1944;UNESCO|1945;OMS|1948;BAD|1964;BCEAO|1962;UNICEF|1946;OPEP|1960;OHADA|1993;CEMAC|1994";
+// ---------- DÉFENSE ----------
+const GR=["Sous-lieutenant","Lieutenant","Capitaine","Commandant","Lieutenant-colonel","Colonel","Général de brigade","Général de division","Général de corps d'armée","Général d'armée"],SO=["Sergent","Sergent-chef","Adjudant","Adjudant-chef","Major"];
+const DEF="Légitime défense|riposte proportionnée à une attaque injustifiée et actuelle;Casque bleu|soldat placé sous l'autorité de l'ONU en mission de paix;Cessez-le-feu|arrêt temporaire des hostilités;Armistice|accord mettant fin aux combats;Capitulation|reddition d'une armée;Contre-espionnage|protection contre l'espionnage adverse;Renseignement|recueil et analyse d'informations utiles à la décision;Logistique|approvisionnement et soutien des forces;Embuscade|attaque surprise depuis une position dissimulée;Reconnaissance|mission d'observation de l'ennemi et du terrain;Guérilla|guerre de harcèlement menée par de petits groupes mobiles;Terrorisme|violence visant à terroriser pour un but politique;Neutralité|non-participation d'un État à un conflit;Désarmement|réduction ou suppression des armements;Cyberdéfense|protection des systèmes d'information;Mercenaire|combattant étranger recruté pour un gain personnel;Prisonnier de guerre|combattant capturé protégé par les Conventions de Genève;Zone démilitarisée|espace où toute présence militaire est interdite;Blindé|véhicule de combat protégé par un blindage;Mobilisation|mise sur pied de guerre des forces et ressources";
+// ---------- DROIT ----------
+const LAT="Nullum crimen sine lege|pas de crime sans loi;Nulla poena sine lege|pas de peine sans loi;Pacta sunt servanda|les conventions doivent être respectées;Non bis in idem|nul ne peut être jugé deux fois pour les mêmes faits;In dubio pro reo|le doute profite à l'accusé;Res judicata|chose jugée;Actori incumbit probatio|la preuve incombe au demandeur;Fraus omnia corrumpit|la fraude corrompt tout;Lex specialis derogat generali|la loi spéciale déroge à la loi générale;Habeas corpus|protection contre la détention arbitraire;Ultra petita|au-delà de ce qui est demandé;Intuitu personae|en considération de la personne;Ex aequo et bono|selon l'équité;Jus cogens|norme impérative du droit international;Bona fide|de bonne foi;Ignorantia legis non excusat|nul n'est censé ignorer la loi;Dura lex sed lex|la loi est dure mais c'est la loi;Error communis facit jus|l'erreur commune fait le droit";
+const DRC="Personnalité juridique|aptitude à être titulaire de droits et d'obligations;Capacité de jouissance|aptitude à être titulaire de droits;Capacité d'exercice|aptitude à exercer soi-même ses droits;Contrat synallagmatique|contrat créant des obligations réciproques;Contrat unilatéral|contrat où une seule partie s'oblige;Crime|infraction la plus grave;Délit|infraction de gravité moyenne;Contravention|infraction la moins grave;Prescription acquisitive|acquisition d'un droit par une possession prolongée;Tutelle|protection d'un mineur ou d'un majeur incapable;Servitude|charge imposée à un fonds au profit d'un autre fonds;Usufruit|droit d'user et de jouir d'un bien appartenant à autrui;Dol|manœuvres frauduleuses viciant le consentement;Hypothèque|sûreté réelle portant sur un immeuble;Gage|sûreté réelle portant sur un meuble;Cautionnement|engagement de payer la dette d'autrui;Recours pour excès de pouvoir|demande d'annulation d'un acte administratif;Séparation des pouvoirs|distinction des pouvoirs législatif, exécutif et judiciaire;Ratification|acte par lequel un État s'engage à respecter un traité;Extradition|remise d'une personne à un autre État pour être jugée;Flagrant délit|infraction qui se commet ou vient de se commettre";
+// ---------- ÉCONOMIE ----------
+const ECD="Inflation|hausse générale et durable des prix;Déflation|baisse générale et durable des prix;Stagflation|stagnation de l'activité accompagnée d'inflation;PIB|valeur ajoutée produite sur un territoire en un an;Monopole|marché avec un seul offreur;Oligopole|marché avec un petit nombre d'offreurs;Taux d'intérêt|prix de l'argent emprunté;Déficit budgétaire|dépenses publiques supérieures aux recettes;Dette publique|ensemble des emprunts de l'État;Balance commerciale|écart entre exportations et importations de biens;Amortissement|constatation de la dépréciation d'un bien;Actif|ce que possède l'entreprise;Passif|ce que doit l'entreprise;Bilan|photographie du patrimoine d'une entreprise;Compte de résultat|produits et charges d'un exercice;Dividende|part des bénéfices versée aux actionnaires;Action|titre de propriété d'une part du capital;Obligation|titre de créance;Politique monétaire|action sur la masse monétaire et le crédit;Politique budgétaire|action par les recettes et dépenses publiques;Croissance|augmentation durable de la production;Épargne|part du revenu non consommée;Investissement|dépense visant à accroître le capital productif;Devise|monnaie étrangère;Dévaluation|baisse officielle de la valeur d'une monnaie;Taux de change|prix d'une monnaie exprimé en une autre";
+// ---------- DOUANE ----------
+const DNT="SH|Système harmonisé de désignation et de codification des marchandises;TEC|Tarif extérieur commun;CAF|Coût, assurance, fret;FOB|Free on board (franco à bord);OMD|Organisation mondiale des douanes;DD|Droit de douane;TVA|Taxe sur la valeur ajoutée;RS|Redevance statistique;PCS|Prélèvement communautaire de solidarité;EXW|Ex Works (départ usine);DDP|Rendu droits acquittés;Transit|circulation de marchandises sous contrôle douanier d'un point à un autre;Entrepôt sous douane|stockage de marchandises sans paiement des droits;Admission temporaire|importation temporaire en suspension des droits;Drawback|remboursement des droits à la réexportation;Contrebande|introduction ou sortie frauduleuse de marchandises;Dédouanement|accomplissement des formalités douanières;Origine|pays où la marchandise a été produite ou transformée;Biens sociaux essentiels|taxés à 0 % (TEC);Biens de consommation finale|taxés à 20 % (TEC);Intrants et produits intermédiaires|taxés à 10 % (TEC)";
+// ---------- FRANÇAIS ----------
+const SYN="Maison|Demeure;Ami|Camarade;Peur|Crainte;Colère|Courroux;Malin|Rusé;Brave|Vaillant;Rapide|Véloce;Ancien|Antique;Aider|Secourir;Finir|Achever;Commencer|Débuter;Cacher|Dissimuler;Montrer|Exhiber;Détester|Haïr;Demander|Solliciter;Prier|Implorer;Choisir|Opter;Fatigué|Las;Joli|Charmant;Pauvre|Indigent";
+const ANT="Grand|Petit;Riche|Pauvre;Ouvrir|Fermer;Accepter|Refuser;Début|Fin;Victoire|Défaite;Guerre|Paix;Joie|Tristesse;Courage|Lâcheté;Généreux|Avare;Amont|Aval;Abondance|Pénurie;Éloge|Critique;Hausse|Baisse;Construire|Détruire;Autoriser|Interdire;Rapide|Lent;Clair|Obscur;Vrai|Faux;Exagérer|Minimiser;Rare|Fréquent;Gain|Perte;Union|Division;Courageux|Peureux;Présent|Absent";
+const HOM=[["Il ___ réussi son concours.","a",["à","as","ah"]],["Je vais ___ Ouagadougou.","à",["a","as","ah"]],["Pierre ___ Marie sont amis.","et",["est","ait","ai"]],["Il ___ très fatigué.","est",["et","ai","es"]],["Ils ___ réussi.","ont",["on","ons","om"]],["___ ne sait jamais.","On",["Ont","Ons","Om"]],["Ils ___ nombreux.","sont",["son","sons","somme"]],["Il range ___ sac.","son",["sont","sons","som"]],["Je n'aime pas ___ chaussures.","ces",["ses","c'est","s'est"]],["Il a perdu ___ clés.","ses",["ces","c'est","s'est"]],["___ un bon élève.","C'est",["S'est","Ces","Ses"]],["Il ___ levé tôt.","s'est",["c'est","ces","ses"]],["Du thé ___ du café ?","ou",["où","ous","hou"]],["___ habites-tu ?","Où",["Ou","Ous","Hou"]],["Elle est ___, devant moi.","là",["la","l'a","las"]],["Il ___ vu hier.","l'a",["la","là","las"]],["Ils ont pris ___ affaires.","leurs",["leur","leure","leures"]],["Il est fatigué ___ il travaille.","mais",["mes","met","m'est"]],["J'ai perdu ___ lunettes.","mes",["mais","met","m'es"]],["Il faut que tu ___ prudent.","sois",["soit","soi","soie"]]];
+const VB="chanter parler aimer donner marcher travailler regarder écouter porter trouver jouer penser montrer demander arriver rester entrer tomber laver chercher laisser passer danser ajouter apporter rêver sauter tourner utiliser pousser fermer gagner garder oublier étudier accepter adorer déposer éviter expliquer imaginer inviter livrer mériter noter observer organiser préparer présenter proposer quitter raconter refuser remarquer rencontrer signaler supporter terminer visiter voler".split(' ');
+const PRN=["je","tu","il/elle","nous","vous","ils/elles"],PLB=["1re personne du singulier","2e personne du singulier","3e personne du singulier","1re personne du pluriel","2e personne du pluriel","3e personne du pluriel"];
+const TN={pre:["e","es","e","ons","ez","ent"],imp:["ais","ais","ait","ions","iez","aient"],fut:["ai","as","a","ons","ez","ont"],con:["ais","ais","ait","ions","iez","aient"],sub:["e","es","e","ions","iez","ent"]};
+const TL={pre:"au présent de l'indicatif",imp:"à l'imparfait",fut:"au futur simple",con:"au conditionnel présent",sub:"au subjonctif présent",pc:"au passé composé"};
+const vf=(v,t,p)=>{const el=/^[aeiouéèêh]/.test(v),st=v.slice(0,-2);
+ if(t=='pc')return(p?PRN[p]+' ':"j'")+['ai','as','a','avons','avez','ont'][p]+' '+st+'é';
+ const pn=t=='sub'?(p==0?(el?"que j'":"que je "):["","que tu ","qu'il/elle ","que nous ","que vous ","qu'ils/elles "][p]):(p==0?(el?"j'":"je "):PRN[p]+' ');
+ return pn+((t=='fut'||t=='con')?v:st)+TN[t][p]};
+const ETRE=['arriver','rester','entrer','tomber'];
+
+// ---------- GÉNÉRATEURS NUMÉRIQUES ----------
+const DAYS=["lundi","mardi","mercredi","jeudi","vendredi","samedi","dimanche"],ALP="ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+ NM=["Ali","Awa","Moussa","Fatou","Issa","Salif","Mariam","Paul","Hamid","Aïcha","Boukary","Clarisse"],
+ WD="BURKINA DOUANE CONCOURS DROIT SAHEL AFRIQUE BANQUE FINANCE ARMEE PAIX LOI ECOLE JUSTICE SANTE POLICE PREUVE TRESOR".split(' '),
+ CT=["chats","félins","animaux","médecins","diplômés","adultes","oiseaux","volants","vivants","juges","magistrats","fonctionnaires","avions","machines","métaux","fers","solides","douaniers","agents","citoyens"];
+const MA=[
+()=>{const p=pk([5,10,12,15,20,25,30,35,40,45,60,75,80]),n=ri(2,200)*20;return nq(`Combien font ${p} % de ${nf(n)} ?`,p*n/100,'Pourcentage = n × p / 100')},
+()=>{const P=ri(5,100)*100,x=pk([5,8,10,12,15,20,25,30]);return nq(`Un article coûte ${nf(P)} F et son prix augmente de ${x} %. Quel est le nouveau prix (F) ?`,P*(100+x)/100,'P × (1 + x/100)')},
+()=>{const P=ri(5,100)*100,x=pk([5,10,15,20,25,30,40]);return nq(`Un article de ${nf(P)} F bénéficie d'une réduction de ${x} %. Prix payé (F) ?`,P*(100-x)/100,'P × (1 − x/100)')},
+()=>{const C=ri(1,50)*10000,t=pk([3,4,5,6,8,10,12]),a=ri(1,5);return nq(`Intérêts simples de ${nf(C)} F placés à ${t} % pendant ${a} an(s) (en F) ?`,C*t*a/100,'I = C × t × n')},
+()=>{const C=ri(1,20)*10000,t=pk([5,10,20]);return nq(`Capital acquis par ${nf(C)} F placés 2 ans à ${t} % (intérêts composés), en F ?`,C*(1+t/100)**2,'C × (1+t)²')},
+()=>{const v=ri(2,20)*10,h=ri(2,9);return nq(`Un véhicule roule à ${v} km/h pendant ${h} heures. Distance parcourue (km) ?`,v*h,'d = v × t')},
+()=>{const v=ri(2,20)*10,h=ri(2,9);return nq(`Quelle durée (en heures) pour parcourir ${v*h} km à ${v} km/h ?`,h,'t = d / v')},
+()=>{const x=ri(2,15),a=ri(2,9),b=ri(1,30);return nq(`Résoudre ${a}x + ${b} = ${a*x+b}. Que vaut x ?`,x,'x = (c − b) / a')},
+()=>{const a=ri(2,9),p=a*ri(1,50)*100,b=ri(2,20);return nq(`${a} kg de riz coûtent ${nf(p)} F. Combien coûtent ${b} kg (F) ?`,p*b/a,'Règle de trois')},
+()=>{const L=ri(3,40),l=ri(2,L);return nq(`Aire (m²) d'un rectangle de ${L} m sur ${l} m ?`,L*l,'A = L × l')},
+()=>{const L=ri(3,40),l=ri(2,L);return nq(`Périmètre (m) d'un rectangle de ${L} m sur ${l} m ?`,2*(L+l),'P = 2(L + l)')},
+()=>{const g=ri(2,9),a=g*ri(2,12),b=g*ri(2,12);return a==b?null:nq(`PGCD de ${a} et ${b} ?`,gcd(a,b),'PGCD')},
+()=>{const a=ri(2,20),b=ri(2,20);return a==b?null:nq(`PPCM de ${a} et ${b} ?`,a*b/gcd(a,b),'PPCM = a×b / PGCD')},
+()=>{const n=ri(10,200);return nq(`Somme des ${n} premiers entiers naturels non nuls ?`,n*(n+1)/2,'n(n+1)/2')},
+()=>{const u=ri(1,30),d=ri(2,9),n=ri(10,50);return nq(`Suite arithmétique de premier terme ${u} et de raison ${d}. Quel est le terme de rang ${n} ?`,u+(n-1)*d,'u_n = u_1 + (n−1)d')},
+()=>{const T=pk([20,25,40,50,100]),R=ri(1,T-1);return nq(`Un sac contient ${R} boules rouges sur ${T}. Probabilité (en %) de tirer une rouge ?`,100*R/T,'R / T')},
+()=>{const R=ri(1,25);return nq(`Aire d'un disque de rayon ${R} cm (π = 3,14), en cm² ?`,3.14*R*R,'A = π r²')},
+()=>{const n=ri(2,40);return nq(`Que vaut √${n*n} ?`,n,'Carré parfait')},
+()=>{const n=ri(2,40);return nq(`Que vaut ${n}² ?`,n*n,'n × n')},
+()=>{const b=pk([2,3,5]),k=ri(2,9);return nq(`Que vaut ${b}^${k} ?`,b**k,'Puissance')},
+()=>{const v=ri(1,25)*18;return nq(`Convertir ${v} km/h en m/s ?`,v/3.6,'Diviser par 3,6')},
+()=>{const a=ri(1,10)*10,b=ri(1,10)*10,c=ri(1,10)*10,d=ri(1,10)*10;return nq(`Moyenne de ${a}, ${b}, ${c} et ${d} ?`,(a+b+c+d)/4,'Somme / effectif')}];
+const LG=[
+()=>{const a=ri(1,40),d=ri(2,15),s=[0,1,2,3,4].map(i=>a+i*d);return nq(`Complétez la suite : ${s.join(', ')}, ?`,a+5*d,`Raison +${d}`)},
+()=>{const a=ri(1,5),q=ri(2,4),s=[0,1,2,3].map(i=>a*q**i);return nq(`Complétez la suite : ${s.join(', ')}, ?`,a*q**4,`Multiplier par ${q}`)},
+()=>{const n=ri(2,15),s=[0,1,2,3].map(i=>(n+i)**2);return nq(`Complétez la suite : ${s.join(', ')}, ?`,(n+4)**2,'Carrés consécutifs')},
+()=>{const a=ri(1,20),k=ri(1,4),s=[a];for(let i=1;i<5;i++)s.push(s[i-1]+k*i);return nq(`Complétez la suite : ${s.join(', ')}, ?`,s[4]+5*k,`Écarts croissants de ${k}`)},
+()=>{const a=ri(1,9),b=ri(1,9),s=[a,b];for(let i=2;i<6;i++)s.push(s[i-1]+s[i-2]);return nq(`Complétez la suite : ${s.join(', ')}, ?`,s[5]+s[4],'Somme des deux précédents')},
+()=>{const i=ri(0,6),n=ri(2,300);return mk(`Aujourd'hui, c'est ${DAYS[i]}. Quel jour serons-nous dans ${n} jours ?`,DAYS[(i+n)%7],DAYS,'Modulo 7')},
+()=>{const x=ri(0,25),k=ri(1,9);return mk(`Dans l'alphabet, quelle lettre se trouve ${k} rang(s) après ${ALP[x]} ?`,ALP[(x+k)%26],[...ALP],'Décalage dans l\'alphabet')},
+()=>{const w=pk(WD),v=[...w].reduce((a,c)=>a+ALP.indexOf(c)+1,0);return nq(`Avec A=1, B=2, C=3…, quelle est la somme des valeurs des lettres du mot ${w} ?`,v,'Somme des rangs')},
+()=>{const F=ri(5,20),t=ri(1,15);return nq(`Un père a ${2*F+t} ans et son fils ${F} ans. Dans combien d'années l'âge du père sera-t-il le double de celui du fils ?`,t,'P + x = 2(F + x)')},
+()=>{const[a,b,c]=sh(NM).slice(0,3);return mk(`${a} est plus grand que ${b}. ${b} est plus grand que ${c}. Qui est le plus petit ?`,c,[a,b,'Impossible à déterminer'],'Transitivité')},
+()=>{const[a,b,c]=sh(CT).slice(0,3);return mk(`Tous les ${a} sont des ${b}. Tous les ${b} sont des ${c}. Que peut-on conclure ?`,`Tous les ${a} sont des ${c}`,[`Aucun ${a} n'est un ${c}`,`Tous les ${c} sont des ${a}`,'Rien ne peut être conclu'],'Syllogisme valide')},
+()=>{const[a,b,c]=sh(CT).slice(0,3);return mk(`Tous les ${a} sont des ${b}. Tous les ${c} sont des ${b}. Que peut-on conclure avec certitude ?`,`Rien de certain entre les ${a} et les ${c}`,[`Tous les ${a} sont des ${c}`,`Aucun ${a} n'est un ${c}`,`Tous les ${c} sont des ${a}`],'Moyen terme non distribué')},
+()=>{const m=ri(3,9),k=sh([1,2,3,4,5,6,7,8]).slice(0,3).map(x=>x*m),x=ri(1,40)*m+ri(1,m-1),L=sh([...k,x]);return mk(`Quel nombre est l'intrus : ${L.join(', ')} ?`,x,k,`Les autres sont multiples de ${m}`)},
+()=>{const h=ri(1,11);return nq(`Quel est le plus petit angle (en degrés) entre les aiguilles d'une horloge à ${h} h 00 ?`,Math.min(30*h,360-30*h),'30° par heure')}];
+const EC=[
+()=>{const A=ri(1,30)*100,g=ri(1,15);return nq(`Le PIB passe de ${nf(A)} à ${nf(A*(100+g)/100)} milliards de F. Taux de croissance (%) ?`,g,'(final − initial) / initial')},
+()=>{const A=ri(5,40)*10,g=ri(1,12);return nq(`L'indice des prix passe de ${A} à ${A*(100+g)/100}. Taux d'inflation (%) ?`,g,'Variation relative')},
+()=>{const H=ri(1,500)*1000;return nq(`Un produit coûte ${nf(H)} F HT. Prix TTC avec une TVA de 18 % (F) ?`,H*1.18,'HT × 1,18')},
+()=>{const H=ri(1,500)*1000;return nq(`Un produit coûte ${nf(H*1.18)} F TTC (TVA 18 %). Prix HT (F) ?`,H,'TTC / 1,18')},
+()=>{const A=ri(10,100)*1000,p=ri(2,30);return nq(`La population active compte ${nf(A)} personnes dont ${nf(A*p/100)} chômeurs. Taux de chômage (%) ?`,p,'Chômeurs / actifs')},
+()=>{const pop=pk([2,4,5,10,20,25]),P=ri(1,100)*100;return nq(`PIB de ${nf(P)} milliards de F pour ${pop} millions d'habitants. PIB par habitant (F) ?`,P*1000/pop,'PIB / population')},
+()=>{const X=ri(10,500)*10,M=ri(10,500)*10;return nq(`Exportations : ${nf(X)} Md F ; importations : ${nf(M)} Md F. Solde de la balance commerciale (Md F) ?`,X-M,'X − M')},
+()=>{const e=ri(1,500);return nq(`Avec 1 € = 655,957 F CFA, ${e} € valent combien de F CFA (arrondi à l'unité) ?`,Math.round(e*655.957),'Taux fixe')},
+()=>{const c=pk([.5,.6,.7,.75,.8,.9]);return nq(`Avec une propension marginale à consommer de ${nf(c)}, quel est le multiplicateur keynésien ?`,1/(1-c),'k = 1/(1−c)')},
+()=>{const q=ri(10,500),p=ri(5,20)*1000,cv=ri(1,p/1000-1)*1000;return nq(`Prix de vente ${nf(p)} F, coût variable unitaire ${nf(cv)} F, charges fixes ${nf(q*(p-cv))} F. Seuil de rentabilité (unités) ?`,q,'CF / (p − cv)')},
+()=>{const V=ri(1,100)*100000,n=pk([4,5,8,10]);return nq(`Un bien de ${nf(V)} F est amorti linéairement sur ${n} ans. Annuité (F) ?`,V/n,'Valeur / durée')},
+()=>{const R=ri(1,50)*10000,p=pk([5,10,15,20,25,30,40,50,60,70,80,90]);return nq(`Un ménage dispose de ${nf(R)} F et consomme ${nf(R*(100-p)/100)} F. Taux d'épargne (%) ?`,p,'Épargne / revenu')},
+()=>{const d=pk([100,110,120,125,150]),re=ri(1,15)*20;return nq(`PIB nominal : ${nf(re*d/100)} ; déflateur : ${d} (base 100). PIB réel ?`,re,'Nominal / déflateur × 100')},
+()=>{const CA=ri(10,500)*100000,Ch=ri(5,CA/100000-1)*100000;return nq(`Chiffre d'affaires de ${nf(CA)} F et charges de ${nf(Ch)} F. Résultat (F) ?`,CA-Ch,'Produits − charges')}];
+const DN=[
+()=>{const f=ri(5,500)*10000,t=ri(1,50)*10000,a=ri(1,20)*1000;return nq(`Marchandise : FOB ${nf(f)} F, fret ${nf(t)} F, assurance ${nf(a)} F. Valeur CAF (F) ?`,f+t+a,'CAF = FOB + fret + assurance')},
+()=>{const V=ri(1,200)*100000,t=pk([0,5,10,20]);return nq(`Valeur CAF : ${nf(V)} F ; taux du TEC : ${t} %. Montant du droit de douane (F) ?`,V*t/100,'DD = CAF × taux')},
+()=>{const V=ri(1,200)*100000,t=pk([5,10,20]);return nq(`CAF : ${nf(V)} F ; DD : ${t} % ; TVA : 18 % calculée sur CAF + DD. Montant de la TVA (F) ?`,(V+V*t/100)*.18,'TVA = (CAF + DD) × 18 %')},
+()=>{const V=ri(1,200)*100000,t=pk([5,10,20]);return nq(`CAF : ${nf(V)} F ; DD : ${t} % ; TVA : 18 % sur CAF + DD. Total DD + TVA (F) ?`,V*t/100+(V+V*t/100)*.18,'DD + TVA')},
+()=>{const V=ri(1,200)*100000;return nq(`Redevance statistique de 1 % sur une valeur CAF de ${nf(V)} F : montant (F) ?`,V/100,'RS = 1 % de la CAF')},
+()=>{const V=ri(1,200)*100000,t=pk([5,10,20]);return nq(`Valeur CAF ${nf(V)} F, DD ${t} %. Valeur taxable à la TVA (F) ?`,V+V*t/100,'Base TVA = CAF + DD')}];
+
+// ---------- CONSTRUCTION ----------
+function buildAll(){
+ fill('cg',null,()=>{const o=[];PQ(CAP,a=>`Quelle est la capitale du pays suivant : ${a} ?`,b=>`${b} est la capitale de quel pays ?`,o);
+  PQ(MON,a=>`Quelle est la monnaie nationale du pays suivant : ${a} ?`,b=>`Quel pays utilise « ${b} » comme monnaie ?`,o);
+  PQ(CHI,a=>`Quel élément chimique a pour symbole « ${a} » ?`,b=>`Quel est le symbole chimique de l'élément « ${b} » ?`,o);
+  PQ(AUT,a=>`Qui est l'auteur de « ${a} » ?`,null,o);YR(IND,a=>`En quelle année ${a} est-il devenu indépendant ?`,o);return o});
+ fill('ac',null,()=>{const o=[];PQ(ORG,a=>`Que signifie le sigle ${a} ?`,b=>`Quel sigle désigne : ${b} ?`,o);
+  PQ(SIE,a=>`Où se situe le siège de l'organisation « ${a} » ?`,b=>`Quelle organisation a son siège à ${b} ?`,o);YR(FON,a=>`En quelle année a été créée l'organisation « ${a} » ?`,o);return o});
+ fill('df',null,()=>{const o=[];GR.forEach((g,i)=>{let q;if(i<9&&(q=mk(`Quel grade d'officier est immédiatement supérieur à « ${g} » ?`,GR[i+1],GR)))o.push(q);if(i&&(q=mk(`Quel grade d'officier est immédiatement inférieur à « ${g} » ?`,GR[i-1],GR)))o.push(q)});
+  SO.forEach((g,i)=>{if(i<4){const q=mk(`Quel grade de sous-officier est immédiatement supérieur à « ${g} » ?`,SO[i+1],SO);q&&o.push(q)}});
+  r=rng(5);for(let n=0;n<900;n++){const k=sh(GR.map((g,i)=>i)).slice(0,4).sort((a,b)=>a-b),L=k.map(i=>GR[i]);
+   [[k[3],'le plus élevé'],[k[0],'le moins élevé']].forEach(([w,t])=>{const q=mk(`Parmi ces grades d'officier (${L.join(', ')}), lequel est ${t} ?`,GR[w],L.filter(x=>x!=GR[w]).concat(['Aucun de ces grades']));q&&o.push(q)})}
+  PQ(DEF,a=>`Que désigne le terme « ${a} » ?`,b=>`Quel terme correspond à : ${b} ?`,o);return o});
+ fill('ec',EC,()=>{const o=[];PQ(ECD,a=>`Que désigne « ${a} » en économie ?`,b=>`Quel concept correspond à : ${b} ?`,o);return o});
+ fill('dn',DN,()=>{const o=[];PQ(DNT,a=>`En douane, que désigne « ${a} » ?`,b=>`Quel terme douanier correspond à : ${b} ?`,o);return o});
+ fill('dr',null,()=>{const o=[];PQ(LAT,a=>`Que signifie l'adage « ${a} » ?`,b=>`Quel adage signifie « ${b} » ?`,o);PQ(DRC,a=>`En droit, que désigne « ${a} » ?`,b=>`Quel terme juridique correspond à : ${b} ?`,o);return o});
+ fill('ma',MA);fill('lg',LG);
+ fill('fr',null,()=>{const o=[];
+  VB.forEach(v=>Object.keys(TL).forEach(t=>{if(t=='pc'&&ETRE.includes(v))return;for(let p=0;p<6;p++){const g=vf(v,t,p),bad=[];Object.keys(TL).forEach(u=>{if(u!=t&&!(u=='pc'&&ETRE.includes(v)))bad.push(vf(v,u,p))});for(let k=0;k<6;k++)if(k!=p)bad.push(vf(v,t,k));
+   const q=mk(`Conjuguez « ${v} » ${TL[t]}, ${PLB[p]} (${PRN[p]}) :`,g,bad,g);q&&o.push(q)}}));
+  PQ(SYN,a=>`Quel est un synonyme de « ${a} » ?`,null,o);PQ(ANT,a=>`Quel est le contraire de « ${a} » ?`,null,o);
+  HOM.forEach(h=>{const q=mk(`Complétez : ${h[0]}`,h[1],h[2],'Homophones grammaticaux');q&&o.push(q)});return o});
+}
+buildAll();
+
+const $=s=>document.querySelector(s);let L;try{L=localStorage;L.getItem('cp')}catch(e){L={}}
+let S=JSON.parse(L.cp||'{}'),tab='home',sel=[],Q=null,ob=[];
+const save=()=>L.cp=JSON.stringify(S);
+const hasPass=()=>S.pass&&S.pass.exp>Date.now();
+const trial=()=>S.user&&Date.now()<S.t0+CONFIG.essaiJours*864e5;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const shuf=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+const fmt=n=>n.toLocaleString('fr-FR').replace(/\u202f/g,' ');
+// charge les banques supplémentaires js/qb/<id>.js si elles existent
+const total=id=>QB[id].length;
+
+function modal(h){$('#m').innerHTML='<div class="box">'+h+'</div>';$('#m').classList.add('show')}
+function closeM(){$('#m').classList.remove('show')}
+function lock(msg){modal(`<h3>🔒 Contenu verrouillé</h3><p>${msg||'Débloquez un pass pour accéder à ce contenu.'}</p><button class="b pri" onclick="closeM();tab='pass';render()">Débloquer un pass</button><button class="b ghost" onclick="closeM()">Plus tard</button>`)}
+
+function render(){
+ const A=$('#app');
+ if(!S.user)return auth(A);
+ if(!S.cible)return onboard(A);
+ const v={home,train,fiches,pass,settings}[tab]();
+ A.innerHTML=`<header><b>${CONFIG.appName}</b><span>${hasPass()?'⭐ Pass actif':trial()?'Essai gratuit':'Essai terminé'}</span></header><main>${v}</main>
+ <nav>${[['home','🏠','Accueil'],['train','🎯',"S'entraîner"],['fiches','📘','Fiches'],['pass','⭐','Pass'],['settings','⚙️','Paramètres']].map(t=>`<button class="${tab==t[0]?'on':''}" onclick="Q=null;tab='${t[0]}';render()"><i>${t[1]}</i>${t[2]}</button>`).join('')}</nav>`;
+}
+function auth(A){
+ A.innerHTML=`<div class="auth"><div style="font-size:64px">🎓</div><h1>${CONFIG.appName}</h1><p>Créez votre compte. Ensuite, l'app fonctionne hors connexion.</p>
+ <input id="nom" placeholder="Nom"><input id="pre" placeholder="Prénom"><input id="em" type="email" placeholder="Email">
+ <select id="pays" onchange="$('#ind').textContent=CONFIG.pays[this.selectedIndex][1]">${CONFIG.pays.map(p=>`<option>${p[0]}</option>`).join('')}</select>
+ <div class="tel"><span id="ind">${CONFIG.pays[0][1]}</span><input id="tel" type="tel" placeholder="Numéro de téléphone"></div>
+ <button class="b pri" onclick="signup()">Créer mon compte</button></div>`;
+}
+function signup(){
+ const g=i=>$('#'+i).value.trim(),i=$('#pays').selectedIndex;
+ if(!g('nom')||!g('pre')||!/^\S+@\S+\.\S+$/.test(g('em'))||g('tel').replace(/\D/g,'').length<8)return alert('Remplissez tous les champs correctement (email valide, numéro complet).');
+ S.user={nom:g('nom'),pre:g('pre'),em:g('em'),pays:CONFIG.pays[i][0],ind:CONFIG.pays[i][1],tel:g('tel').replace(/\D/g,'')};S.t0=Date.now();save();render();
+}
+function onboard(A){
+ const cats=Object.keys(CIBLES),opts=ob.length==0?cats:ob.length==1?Object.keys(CIBLES[ob[0]]):CIBLES[ob[0]][ob[1]];
+ const t=['Quelle catégorie de concours ?','Quel type de concours ?','Quel poste visez-vous ?'][ob.length];
+ A.innerHTML=`<div class="auth"><h2>${t}</h2>${ob.length?`<button class="b ghost" onclick="ob.pop();render()">← Retour</button>`:''}${opts.map(o=>`<button class="b opt" onclick="pick(this.dataset.o)" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
+}
+function pick(o){ob.push(o);if(ob.length==3){S.cible={cat:ob[0],type:ob[1],poste:ob[2]};save();ob=[]}render()}
+
+function home(){
+ const days=Math.max(0,Math.ceil((S.t0+CONFIG.essaiJours*864e5-Date.now())/864e5)),done=S.done||0;
+ return `<h2>Bonjour ${esc(S.user.pre)} 👋</h2><div class="card hero"><small>Votre objectif</small><b>${esc(S.cible.poste)}</b><small>${esc(S.cible.type)} · ${esc(S.cible.cat)}</small></div>
+ <div class="card">${hasPass()?`⭐ Pass actif jusqu'au ${new Date(S.pass.exp).toLocaleDateString('fr-FR')}`:trial()?`🎁 Essai gratuit : ${CONFIG.gratuitQCM} QCM par matière, encore ${days} jour(s).`:'⏰ Essai terminé. Débloquez un pass pour continuer.'}</div>
+ <div class="card"><b>${done}</b> questions répondues · <b>${S.ok||0}</b> bonnes réponses</div>
+ <button class="b pri" onclick="tab='train';render()">Commencer à s'entraîner</button>`;
+}
+function train(){
+ if(Q)return quiz();
+ return `<h2>Choisissez vos matières</h2><p class="mut">Touchez une case pour la cocher, ou ▶ pour lancer tout de suite.</p><div class="grid">${SUBJECTS.map(s=>`<div class="sub ${sel.includes(s.id)?'on':''}" style="background:${s.c}" onclick="tog('${s.id}')"><span class="ck">${sel.includes(s.id)?'✓':''}</span><b>${s.n}</b><small>${hasPass()?fmt(total(s.id))+' QCM':Math.min(CONFIG.gratuitQCM,total(s.id))+' QCM gratuits'}</small><button class="go" onclick="event.stopPropagation();start('${s.id}')">▶ Lancer</button></div>`).join('')}</div>
+ <div class="bar"><button class="b ghost" onclick="sel=sel.length==SUBJECTS.length?[]:SUBJECTS.map(s=>s.id);render()">Tout cocher</button><button class="b pri" ${sel.length?'':'disabled'} onclick="start()">Commencer (${sel.length})</button></div>`;
+}
+function tog(id){sel=sel.includes(id)?sel.filter(x=>x!=id):[...sel,id];render()}
+function start(only){if(only)sel=[only];
+ if(!hasPass()&&!trial())return lock("Votre essai gratuit de 2 jours est terminé.");
+ let pool=[];sel.forEach(id=>QB[id].forEach((q,i)=>{if(hasPass()||i<CONFIG.gratuitQCM)pool.push({q:q[0],o:q[1],a:q[2],e:q[3],s:id})}));
+ if(!pool.length)return lock("Pas encore de QCM dans cette sélection.");
+ Q={list:shuf(pool).slice(0,hasPass()?30:25),i:0,sc:0,ans:null};render();
+}
+function quiz(){
+ if(Q.i>=Q.list.length){const p=Math.round(100*Q.sc/Q.list.length);
+  return `<div class="card end"><h2>${p>=70?'🎉 Excellent':p>=50?'👍 Bien':'💪 Continuez'}</h2><div class="score">${Q.sc}/${Q.list.length}</div><p>${p} % de bonnes réponses</p></div>
+  <button class="b redo" onclick="start()">🔄 Recommencer</button><button class="b chg" onclick="Q=null;render()">📚 Changer de domaine</button>`}
+ const q=Q.list[Q.i],s=SUBJECTS.find(x=>x.id==q.s);
+ return `<div class="qh"><span style="background:${s.c}">${s.n}</span><b>${Q.i+1}/${Q.list.length}</b></div><div class="prog"><i style="width:${100*Q.i/Q.list.length}%"></i></div>
+ <h3 class="qt">${esc(q.q)}</h3>${q.o.map((o,k)=>`<button class="b opt ${Q.ans==null?'':k==q.a?'good':k==Q.ans?'bad':''}" ${Q.ans==null?'':'disabled'} onclick="answer(${k})">${'ABCD'[k]}. ${esc(o)}</button>`).join('')}
+ ${Q.ans!=null?`<p class="exp">${esc(q.e||'')}</p>`:''}<button class="b ghost" onclick="Q=null;render()">Quitter</button>`;
+}
+function answer(k){
+ if(Q.ans!=null)return;const q=Q.list[Q.i];Q.ans=k;S.done=(S.done||0)+1;
+ if(k==q.a){Q.sc++;S.ok=(S.ok||0)+1}else if(navigator.vibrate)navigator.vibrate([250,100,250]);
+ save();render();
+ setTimeout(()=>{if(!Q)return;Q.i++;Q.ans=null;render()},k==q.a?900:2200); // passage automatique, réponse non modifiable
+}
+function fiches(){
+ return `<h2>Fiches de conseils</h2>${FICHES.map((f,i)=>`<div class="card fi" onclick="fiche(${i})"><b>${f[0]}</b><span>${hasPass()||i<2?'Lire':'🔒'}</span></div>`).join('')}`;
+}
+function fiche(i){if(!hasPass()&&i>=2)return lock("Les fiches complètes sont réservées aux abonnés.");modal(`<h3>${FICHES[i][0]}</h3><p>${FICHES[i][1]}</p><button class="b pri" onclick="closeM()">Fermer</button>`)}
+function pass(){
+ return `<h2>Choisissez votre pass</h2><p class="mut">Accès à tous les QCM, toutes les fiches, sans limite.</p>${CONFIG.plans.map(p=>`<div class="card plan"><div><b>${p.nom}</b><small>${p.jours} jours</small></div><div><b>${fmt(p.prix)} F</b><button class="b pri sm" onclick="buy('${p.id}')">Choisir</button></div></div>`).join('')}`;
+}
+function buy(id){
+ const p=CONFIG.plans.find(x=>x.id==id);
+ modal(`<h3>Achat : ${p.nom}</h3><label>Pays</label><input value="${esc(S.user.pays)}" readonly><label>Numéro Orange Money</label><div class="tel"><span>${S.user.ind}</span><input id="pt" type="tel" value="${S.user.tel}"></div>
+ <p class="mut">Montant : <b>${fmt(p.prix)} F CFA</b></p><button class="b pri" onclick="omConfirm('${id}')">Payer avec Orange Money</button><button class="b ghost" onclick="closeM()">Annuler</button>`);
+}
+function omConfirm(id){
+ const p=CONFIG.plans.find(x=>x.id==id),n=$('#pt').value.replace(/\D/g,'');if(n.length<8)return alert('Numéro invalide');
+ modal(`<h3>🟠 Confirmation Orange Money</h3><p>Paiement de <b>${fmt(p.prix)} F</b> vers <b>${CONFIG.receveur}</b> depuis <b>${S.user.ind} ${n}</b>.</p><input id="pin" type="password" inputmode="numeric" maxlength="4" placeholder="Code secret Orange Money"><button class="b pri" onclick="omPay('${id}')">Valider le paiement</button>`);
+}
+// ⚠️ Branchez ici l'API Orange Money (via votre serveur). Le code secret n'est ni stocké ni envoyé dans cette version.
+function omPay(id){
+ if(!/^\d{4}$/.test($('#pin').value))return alert('Entrez votre code secret (4 chiffres).');
+ modal('<h3>⏳ Paiement en cours…</h3>');setTimeout(()=>codeAsk(id),1500);
+}
+function codeAsk(id){
+ modal(`<h3>🔑 Code de déblocage</h3><p>Entrez votre code (3 lettres + 1 chiffre). Il ne sert qu'une fois.</p><input id="cd" maxlength="4" placeholder="Ex : ABC1"><button class="b pri" onclick="unlock('${id}')">Débloquer mon pass</button>
+ <a class="b wa" target="_blank" href="https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent('Bonjour, je veux mon code de déblocage ConcoursPro. Nom : '+S.user.pre+' '+S.user.nom+', numéro : '+S.user.ind+S.user.tel)}">Demander le code sur WhatsApp</a>`);
+}
+function unlock(id){
+ const c=$('#cd').value.trim().toUpperCase();S.used=S.used||[];
+ if(!/^[A-Z]{3}\d$/.test(c))return alert('Format invalide : 3 lettres + 1 chiffre.');
+ if(!CONFIG.codes.includes(c)||S.used.includes(c))return alert('Code invalide ou déjà utilisé.');
+ const p=CONFIG.plans.find(x=>x.id==id);S.used.push(c);S.pass={id,exp:Date.now()+p.jours*864e5};save();
+ modal(`<h3>✅ Pass activé</h3><p>${p.nom} actif jusqu'au ${new Date(S.pass.exp).toLocaleDateString('fr-FR')}.</p><button class="b pri" onclick="closeM();tab='home';render()">Continuer</button>`);
+}
+function settings(){
+ return `<h2>Paramètres</h2>
+ <div class="card fi" onclick="notif()"><b>🔔 Notifications</b><span>${'Notification' in window&&Notification.permission=='granted'?'Activées':'Activer'}</span></div>
+ <div class="card fi" onclick="compte()"><b>👤 Compte</b><span>Voir</span></div>
+ <div class="card fi" onclick="concours()"><b>📢 Concours ouverts</b><span>Voir</span></div>
+ <div class="card fi" onclick="partage()"><b>📤 Partager l'application</b><span>Partager</span></div>
+ <div class="card fi" onclick="cibleReset()"><b>🎯 Changer ma cible</b><span>Modifier</span></div>
+ <a class="card fi" target="_blank" href="https://wa.me/${CONFIG.whatsapp}"><b>💬 Aide / WhatsApp</b><span>Écrire</span></a>`;
+}
+function notif(){
+ if(!('Notification' in window))return alert('Notifications non supportées sur ce navigateur.');
+ Notification.requestPermission().then(r=>{if(r=='granted')new Notification(CONFIG.appName,{body:'Vous recevrez les annonces de concours.',icon:'icon.svg'});render()});
+}
+function compte(){const u=S.user;modal(`<h3>Mon compte</h3><p>${esc(u.pre)} ${esc(u.nom)}<br>${esc(u.em)}<br>${esc(u.pays)} · ${u.ind} ${u.tel}</p><button class="b pri" onclick="closeM()">Fermer</button>`)}
+function concours(){modal(`<h3>Concours ouverts</h3>${ANNONCES.map(a=>`<div class="card"><b>${a[0]}</b><br><small>${a[1]}</small></div>`).join('')}<button class="b pri" onclick="closeM()">Fermer</button>`)}
+function cibleReset(){S.cible=null;save();render()}
+function partage(){
+ const u=location.href.split('#')[0],t=encodeURIComponent('Prépare tes concours avec '+CONFIG.appName+' : '),e=encodeURIComponent(u);
+ if(navigator.share)navigator.share({title:CONFIG.appName,text:'Prépare tes concours !',url:u}).catch(()=>{});
+ else modal(`<h3>Partager</h3><a class="b wa" target="_blank" href="https://wa.me/?text=${t}${e}">WhatsApp</a><a class="b tg" target="_blank" href="https://t.me/share/url?url=${e}&text=${t}">Telegram</a><a class="b fb" target="_blank" href="https://www.facebook.com/sharer/sharer.php?u=${e}">Facebook</a><button class="b ghost" onclick="navigator.clipboard.writeText('${u}');closeM()">Copier le lien</button>`);
+}
+try{if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js')}catch(e){}
+render();
+
+</script></body></html>
